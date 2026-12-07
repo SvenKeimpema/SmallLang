@@ -1,23 +1,22 @@
-import astIce
+from .ast import Program
 
 INDEX = -1
 
-def compileProgram(program: astIce.Program):
+def compileProgram(program: Program):
     global INDEX
     program.body = cross_refrence(program.body)
     with open("output.asm", "w") as out:
         start(out)
-        
+
         for index in range(len(program.body)):
             INDEX = index
             writeProgram(out, program.body[index], program.body[index+1] if index+1 < len(program.body) else None)
-        
-        out.write("    mov       rax, 60\n")                 
-        out.write("    xor       rdi, rdi\n")                
+
+        out.write("    mov       rax, 60\n")
+        out.write("    xor       rdi, rdi\n")
         out.write("    syscall\n")
 
 def writeProgram(out, op, nextOp):
-    global INDEX
     if type(op) == str:
         if op == '+':
             out.write("    pop rax\n")
